@@ -57,7 +57,7 @@
             try {
                 const response = await fetch('/links.json?t=' + Date.now());
                 const text = await response.text();
-                if (text === lastData) return; // Nur neu zeichnen bei Änderung
+                if (text === lastData) return; // Draw newly - only when changed
                 lastData = text;
 
                 const data = JSON.parse(text);
@@ -71,14 +71,14 @@
 
                         if (data[key] && data[key].url) {
                             btn.textContent = data[key].caption || "LINK";
-                            btn.title = `${data[key].caption} -> ${data[key].url}\n(Rechtsklick zum Löschen)`;
+                            btn.title = `${data[key].caption} -> ${data[key].url}\n(Right-click to Delete)`;
                             btn.className = 'active';
                             btn.onclick = () => window.open(data[key].url, '_blank');
                             
-                            // Rechtsklick-Event zum Löschen
+                            // Right-Mouse-Click-Event to Delete
                             btn.oncontextmenu = (e) => {
                                 e.preventDefault();
-                                if (confirm(`"${data[key].caption}" wirklich löschen?`)) {
+                                if (confirm(`"${data[key].caption}" Really Delete?`)) {
                                     fetch(`/delete?row=${row}&col=${col}`)
                                         .then(() => loadGrid());
                                 }
@@ -92,7 +92,7 @@
                     }
                 }
             } catch (e) {
-                console.error("Fehler beim Laden der JSON:", e);
+                console.error("Error on Loading JSON:", e);
             }
         }
 

@@ -36,7 +36,7 @@ class ActionHandler(SimpleHTTPRequestHandler):
 def delete_and_shift(row_idx, col_idx):
     try:
         data = load_links()
-        # Alle folgenden Links in der Zeile nach links verschieben
+        # Shift all following links in the row to the left
         for c in range(col_idx, 19):
             current_key = f"{row_idx}_{c}"
             next_key = f"{row_idx}_{c+1}"
@@ -46,7 +46,7 @@ def delete_and_shift(row_idx, col_idx):
                 if current_key in data:
                     del data[current_key]
                 break
-        # Letzten Platz in der Reihe löschen, falls er belegt war
+        # Remove the last slot in the row if it was occupied
         last_key = f"{row_idx}_19"
         if col_idx == 19 and last_key in data:
             del data[last_key]
@@ -54,7 +54,7 @@ def delete_and_shift(row_idx, col_idx):
         save_links(data)
         return True
     except Exception as e:
-        print(f"Fehler beim Löschen: {e}")
+        print(f"Error during deletion: {e}")
         return False
 
 
@@ -83,8 +83,8 @@ def process_url(url):
         return
 
     row = simpledialog.askinteger(
-        "Zeile wählen",
-        f"URL erkannt:\n{url[:50]}...\n\nIn welche Zeile (1-10) soll der Link?",
+        "Select Row",
+        f"URL detected:\n{url[:50]}...\n\nIn which row (1-10) should the link be placed?",
         minvalue=1,
         maxvalue=10,
     )
@@ -92,7 +92,7 @@ def process_url(url):
         return
 
     caption = simpledialog.askstring(
-        "Abkürzung", "Kurze Beschriftung für den Button (z.B. MAIL, NEWS):"
+        "Caption", "Short label for the button (e.g., MAIL, NEWS):"
     )
     if not caption:
         return
@@ -100,7 +100,7 @@ def process_url(url):
     data = load_links()
     row_idx = row - 1
 
-    # Nächsten freien Platz in dieser Zeile suchen (Spalte 0 bis 19)
+    # Search for the next free slot in this row (columns 0 to 19)
     placed = False
     for col in range(20):
         key = f"{row_idx}_{col}"
@@ -111,30 +111,30 @@ def process_url(url):
 
     if placed:
         save_links(data)
-        status_label.config(text=f"Gespeichert: {caption.upper()} (Zeile {row})")
+        status_label.config(text=f"Saved: {caption.upper()} (Row {row})")
     else:
-        messagebox.showwarning("Zeile voll", f"Zeile {row} hat bereits 20 Links!")
+        messagebox.showwarning("Row Full", f"Row {row} already has 20 links!")
 
 
 def on_text_change(event):
     content = drop_entry.get().strip()
     if content.startswith("http"):
         drop_entry.delete(0, tk.END)
-        # Kurz verzögern, damit das Drop-Event sauber abschließt
+        # Short delay to let the drop event finish cleanly
         root.after(100, lambda: process_url(content))
 
 
-# Lokalen Webserver im Hintergrund starten
+# Start local webserver in the background
 threading.Thread(target=start_server, daemon=True).start()
 
-# GUI einrichten
+# Setup GUI
 root = tk.Tk()
 root.title("Link Dropper")
 root.geometry("300x110")
-root.attributes("-topmost", True)  # Immer im Vordergrund
+root.attributes("-topmost", True)  # Always on top
 
 tk.Label(
-    root, text="Firefox-Tab hier hineinziehen\n(oder URL einfügen):", pady=5
+    root, text="Drag Firefox tab here\n(or paste URL):", pady=5
 ).pack()
 
 drop_entry = tk.Entry(root, width=35, justify="center")
@@ -144,12 +144,12 @@ drop_entry.bind("<<Paste>>", lambda e: root.after(50, lambda: on_text_change(e))
 
 btn_open = tk.Button(
     root,
-    text="Dashboard im Browser öffnen",
+    text="Open Dashboard in Browser",
     command=lambda: webbrowser.open(f"http://127.0.0.1:{PORT}/index.html"),
 )
 btn_open.pack(pady=2)
 
-status_label = tk.Label(root, text="Bereit", fg="green", font=("sans-serif", 8))
+status_label = tk.Label(root, text="Ready", fg="green", font=("sans-serif", 8))
 status_label.pack()
 
 root.mainloop()
