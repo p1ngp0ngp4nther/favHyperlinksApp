@@ -25,7 +25,7 @@ A lightweight productivity tool to quickly save, organize, and access your most-
 
 1. **Clone the repository**:
    ```bash
-   git clone <your-repository-url>
+   git clone https://github.com/p1ngp0ngp4nther/favHyperlinksApp
    cd favHyperlinksApp
    ```
 
