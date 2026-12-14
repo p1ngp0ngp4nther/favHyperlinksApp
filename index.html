@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Link Dashboard (20x10)</title>
+    <style>
+        body {
+            background-color: #1e1e1e;
+            color: #ffffff;
+            font-family: sans-serif;
+            margin: 10px;
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 20px);
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(20, 1fr);
+            grid-template-rows: repeat(10, 1fr);
+            gap: 4px;
+            flex-grow: 1;
+        }
+        button {
+            background-color: #2d2d30;
+            color: #cccccc;
+            border: 1px solid #3e3e42;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: bold;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            padding: 2px;
+        }
+        button.active {
+            background-color: #0e639c;
+            color: white;
+            border-color: #1177bb;
+        }
+        button.active:hover {
+            background-color: #1177bb;
+        }
+        button.empty {
+            opacity: 0.3;
+            cursor: default;
+        }
+    </style>
+</head>
+<body>
+    <div class="grid" id="grid"></div>
+
+    <script>
+        let lastData = "";
+
+        async function loadGrid() {
+            try {
+                const response = await fetch('/links.json?t=' + Date.now());
+                const text = await response.text();
+                if (text === lastData) return; // Nur neu zeichnen bei Änderung
+                lastData = text;
+
+                const data = JSON.parse(text);
+                const grid = document.getElementById('grid');
+                grid.innerHTML = '';
+
+                for (let row = 0; row < 10; row++) {
+                    for (let col = 0; col < 20; col++) {
+                        const key = `${row}_${col}`;
+                        const btn = document.createElement('button');
+
+                        if (data[key] && data[key].url) {
+                            btn.textContent = data[key].caption || "LINK";
+                            btn.title = `${data[key].caption} -> ${data[key].url}\n(Rechtsklick zum Löschen)`;
+                            btn.className = 'active';
+                            btn.onclick = () => window.open(data[key].url, '_blank');
+                            
+                            // Rechtsklick-Event zum Löschen
+                            btn.oncontextmenu = (e) => {
+                                e.preventDefault();
+                                if (confirm(`"${data[key].caption}" wirklich löschen?`)) {
+                                    fetch(`/delete?row=${row}&col=${col}`)
+                                        .then(() => loadGrid());
+                                }
+                            };
+                        } else {
+                            btn.textContent = `${row + 1}:${col + 1}`;
+                            btn.className = 'empty';
+                            btn.oncontextmenu = (e) => e.preventDefault();
+                        }
+                        grid.appendChild(btn);
+                    }
+                }
+            } catch (e) {
+                console.error("Fehler beim Laden der JSON:", e);
+            }
+        }
+
+        loadGrid();
+        setInterval(loadGrid, 2000);
+    </script>
+</body>
+</html>

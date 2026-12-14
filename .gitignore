@@ -1,0 +1,4 @@
+.venv/
+links.json
+__pycache__/
+*.code-workspace
